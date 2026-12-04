@@ -1,0 +1,27 @@
+{
+  "repo": "jfigge/jumphippo",
+  "releases": [
+    {
+      "version": "0.10.0",
+      "date": "2026-07-23",
+      "commits": [
+        {
+          "hash": "295ac1e",
+          "summary": "Added console support"
+        },
+        {
+          "hash": "5bef58b",
+          "summary": "Console groups"
+        },
+        {
+          "hash": "81c3f98",
+          "summary": "Console monitoring"
+        },
+        {
+          "hash": "8bca047",
+          "summary": "Added 'Other Hippos' link"
+        }
+      ]
+    }
+  ]
+}

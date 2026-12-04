@@ -227,8 +227,17 @@ test-renderer:
 # Build/release script tests (resign-update-metadata — the post-SignPath
 # electron-updater manifest refresh used by the Release workflow).
 test-scripts:
-	@echo "Running build/release script tests (resign-update-metadata)..."
-	@node --test --test-timeout=$(TEST_TIMEOUT) $(WORKSPACE)/scripts/tests/resign-update-metadata.test.mjs
+	@echo "Running build/release script tests (resign-update-metadata, release notes)..."
+	@node --test --test-timeout=$(TEST_TIMEOUT) $(WORKSPACE)/scripts/tests/resign-update-metadata.test.mjs $(WORKSPACE)/scripts/tests/release-notes.test.mjs
+	@echo "--------------------------------"
+
+# ─── Release notes ────────────────────────────────────────────────────────────
+# Render website/releases.html (the website's release notes) from
+# website/release-notes.json. `make release` adds the new version's entry itself
+# (one line per commit since the last tag); run this after editing the JSON.
+# hippoherd.com reads the same JSON for Jump Hippo's "What's changed".
+release-notes:
+	@node $(WORKSPACE)/scripts/build-release-notes.mjs
 	@echo "--------------------------------"
 
 # ─── Build ────────────────────────────────────────────────────────────────────
@@ -495,6 +504,9 @@ release:
 	echo "Bumping version on $(MAIN_BRANCH)..."; \
 	(cd $(SRC_DIR) && npm version "$$NEW" --no-git-tag-version >/dev/null); \
 	git add src/package.json src/package-lock.json; \
+	echo "Adding v$$NEW to the release notes..."; \
+	node $(WORKSPACE)/scripts/build-release-notes.mjs --add "$$NEW"; \
+	git add website/release-notes.json website/releases.html; \
 	if [ -f website/index.html ]; then \
 		sed -i.bak -E \
 			-e "s|(id=\"hero-version\">)v[0-9]+\.[0-9]+\.[0-9]+|\1v$$NEW|" \
@@ -664,7 +676,9 @@ help:
 	@echo "    mas-dev       Build a local MAS sandbox smoke-test (skips without dev profile)"
 	@echo "    dist-appx     Build Microsoft Store package (.appx; skips without APPX_* identity)"
 	@echo "    staple-dmg    Sign + notarize + staple the dmg(s) in dist/"
-	@echo "    release       Bump version, tag, push to trigger a release (VERSION=x.y.z)"
+	@echo "    release       Bump version, add the release notes, tag, push to trigger a"
+	@echo "                  release (VERSION=x.y.z)"
+	@echo "    release-notes Render website/releases.html from website/release-notes.json"
 	@echo "    sync-mac      Push macOS signing creds from release.env → GitHub secrets"
 	@echo "    sync-win      Push Windows signing creds from release.env → GitHub secrets"
 	@echo ""
@@ -686,6 +700,6 @@ help:
         build build-mac build-linux build-win dmg \
         build-setup build-install icons sign-dmg sign-all dist dist-mac dist-linux dist-win \
         dist-mas mas-dev dist-appx \
-        staple-dmg release sync-mac sync-win clean help \
+        staple-dmg release release-notes sync-mac sync-win clean help \
         sandbox-keys sandbox-create sandbox-start sandbox-stop sandbox-destroy \
         sandbox-seed sandbox-verify sandbox-e2e sandbox-host-echo sandbox-access sandbox-status sandbox-logs
